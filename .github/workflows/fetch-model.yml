@@ -1,0 +1,20 @@
+name: fetch-model
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download BlazeFace short-range model
+        run: |
+          curl -fL --retry 3 -o blaze_face_short_range.tflite "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite"
+          ls -la blaze_face_short_range.tflite
+          file blaze_face_short_range.tflite || true
+      - name: commit if new or changed
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally-bot@users.noreply.github.com"
+          git add blaze_face_short_range.tflite
+          git diff --cached --quiet || (git commit -m "add BlazeFace short-range model (mediapipe blaze_face_short_range float16)" && git push)
